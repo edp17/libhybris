@@ -70,7 +70,9 @@ enum {
     CM14_WIDTH = 8,
     CM14_HEIGHT = 9,
     CM14_STRIDE = 10,
-    CM14_VSTRIDE = 11
+    CM14_VSTRIDE = 11,
+    CM14_MALI_INTERNAL_FORMAT_LO = 33,
+    CM14_MALI_INTERNAL_FORMAT_HI = 34
 };
 
 static bool
@@ -183,14 +185,31 @@ translate_exynos5433_android11_handle(const native_handle_t *source)
         source->data[A11_VSTRIDE];
 
     /*
+     * Host Mali r15p0 consumes a 64-bit internal/allocation format
+     * from CM14 data[33]/data[34] (physical handle +0x90/+0x94).
+     *
+     * Android 11 uses the corresponding physical area for
+     * process-local base-address state, so those Android words must
+     * not be copied.  For this linear RGB compatibility path,
+     * synthesize the Mali internal format from the public HAL format
+     * with no upper-word format modifiers.
+     */
+    target->data[CM14_MALI_INTERNAL_FORMAT_LO] =
+        target->data[CM14_FORMAT];
+    target->data[CM14_MALI_INTERNAL_FORMAT_HI] = 0;
+
+    /*
      * CM14 data[12..17] intentionally remain zero:
      *
      *   base/base1/base2
      *   handle/handle1/handle2
      *
      * These are host-process state.  CM14 gralloc recreates them.
-     * The remainder of the advertised CM14 transport tail also stays
-     * zero rather than receiving Android-11-only metadata.
+     *
+     * CM14 data[33]/data[34] contain the 64-bit Mali internal format
+     * required by the host r15p0 EGL implementation.  The remaining
+     * unnamed CM14 transport-tail words stay zero rather than
+     * receiving Android-11-only metadata.
      */
 
     static bool reported_translation = false;
