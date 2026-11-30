@@ -1,7 +1,43 @@
+diff --git a/hybris/egl/platforms/wayland/wayland_window.cpp b/hybris/egl/platforms/wayland/wayland_window.cpp
+--- a/hybris/egl/platforms/wayland/wayland_window.cpp
++++ b/hybris/egl/platforms/wayland/wayland_window.cpp
+@@ -29,6 +29,7 @@
+ #include "wayland_window.h"
+ #include <wayland-egl-backend.h>
+ #include <assert.h>
++#include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <errno.h>
+@@ -131,6 +132,12 @@
+     *buffer = wnb;
+     queue.push_back(wnb);
+     --m_freeBufs;
++    if (getenv("HYBRIS_I9100_WAYLAND_DEBUG")) {
++        fprintf(stderr, "i9100-wayland: dequeue win=%p buf=%p busy=%d pending=%zu free=%d\n",
++                static_cast<void *>(this), static_cast<void *>(wnb),
++                static_cast<int>(wnb->busy), queue.size(), m_freeBufs);
++    }
++
+ 
+     HYBRIS_TRACE_COUNTER("wayland-platform", "m_freeBufs", "%i", m_freeBufs);
+     HYBRIS_TRACE_BEGIN("wayland-platform", "dequeueBuffer_gotBuffer", "-%p", wnb);
+@@ -182,6 +189,11 @@
+     }
+ 
+     if (wnb) {
++        if (wnb->busy != 1 || getenv("HYBRIS_I9100_WAYLAND_DEBUG")) {
++            fprintf(stderr, "i9100-wayland: finish win=%p buf=%p busy=%d pending=%zu free=%d\n",
++                    static_cast<void *>(this), static_cast<void *>(wnb),
++                    static_cast<int>(wnb->busy), queue.size(), m_freeBufs);
++        }
+         assert(wnb->busy == 1);
+ 
+         if (!wnb->wlbuffer) {
 diff --git a/hybris/platforms/wayland/wayland_window_common.cpp b/hybris/platforms/wayland/wayland_window_common.cpp
 --- a/hybris/platforms/wayland/wayland_window_common.cpp
 +++ b/hybris/platforms/wayland/wayland_window_common.cpp
-@@ -29,6 +29,8 @@
+@@ -30,6 +30,8 @@
  #include "wayland_window.h"
  #include <wayland-egl-backend.h>
  #include <assert.h>
@@ -10,9 +46,7 @@ diff --git a/hybris/platforms/wayland/wayland_window_common.cpp b/hybris/platfor
  #include <inttypes.h>
  #include <stdlib.h>
  #include <string.h>
-@@ -337,7 +339,17 @@
-         if ((*it) == wnb)
-             break;
+@@ -339,6 +341,16 @@ int WaylandNativeWindow::cancelBuffer(BaseNativeWindowBuffer* buffer, int fenceF
      }
      assert(it != m_bufList.end());
  
@@ -28,39 +62,4 @@ diff --git a/hybris/platforms/wayland/wayland_window_common.cpp b/hybris/platfor
 +
      wnb->busy = 0;
      ++m_freeBufs;
-diff --git a/hybris/egl/platforms/wayland/wayland_window.cpp b/hybris/egl/platforms/wayland/wayland_window.cpp
---- a/hybris/egl/platforms/wayland/wayland_window.cpp
-+++ b/hybris/egl/platforms/wayland/wayland_window.cpp
-@@ -28,6 +28,7 @@
- #include "wayland_window.h"
- #include <wayland-egl-backend.h>
- #include <assert.h>
-+#include <stdio.h>
- #include <stdlib.h>
- #include <string.h>
- #include <errno.h>
-@@ -130,6 +131,12 @@
-     wnb->busy = 1;
-     *buffer = wnb;
-     queue.push_back(wnb);
-     --m_freeBufs;
-+    if (getenv("HYBRIS_I9100_WAYLAND_DEBUG")) {
-+        fprintf(stderr, "i9100-wayland: dequeue win=%p buf=%p busy=%d pending=%zu free=%d\n",
-+                static_cast<void *>(this), static_cast<void *>(wnb),
-+                static_cast<int>(wnb->busy), queue.size(), m_freeBufs);
-+    }
-+
- 
      HYBRIS_TRACE_COUNTER("wayland-platform", "m_freeBufs", "%i", m_freeBufs);
-@@ -182,6 +189,11 @@
-     }
- 
-     if (wnb) {
-+        if (wnb->busy != 1 || getenv("HYBRIS_I9100_WAYLAND_DEBUG")) {
-+            fprintf(stderr, "i9100-wayland: finish win=%p buf=%p busy=%d pending=%zu free=%d\n",
-+                    static_cast<void *>(this), static_cast<void *>(wnb),
-+                    static_cast<int>(wnb->busy), queue.size(), m_freeBufs);
-+        }
-         assert(wnb->busy == 1);
- 
-         if (!wnb->wlbuffer) {
