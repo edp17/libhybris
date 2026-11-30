@@ -1,0 +1,13 @@
+diff --git a/hybris/gralloc/gralloc.c b/hybris/gralloc/gralloc.c
+--- a/hybris/gralloc/gralloc.c
++++ b/hybris/gralloc/gralloc.c
+@@ -4,6 +4,9 @@
+ #include <hybris/gralloc/gralloc.h>
+ #include <hybris/ui/ui.h>
+ #include <hybris/common/binding.h>
++
++/* Older Android headers lack the prototype provided by libhybris-common. */
++extern native_handle_t *native_handle_clone(const native_handle_t *handle);
+ #endif
+ 
+ #include <errno.h>

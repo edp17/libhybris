@@ -16,6 +16,7 @@ License:   ASL 2.0 and BSD and ISC and LGPLv2 and MIT
 URL:       https://github.com/mer-hybris/libhybris
 Source:    %{name}-%{version}.tar.bz2
 Patch0:    0001-i9100-wayland-cancelled-buffer.patch
+Patch1:    0002-i9100-native-handle-clone-prototype.patch
 BuildRequires: libtool
 BuildRequires: pkgconfig(wayland-client)
 BuildRequires: vulkan-headers
